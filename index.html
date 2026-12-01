@@ -36,6 +36,7 @@
       <li><a href="#information">Project Information</a></li>
       <li><a href="#introduction">Introduction</a></li>
       <li><a href="#circuit-diagram">Circuit</a></li>
+      <li><a href="#comparative-analysis">Comparative Analysis</a></li>
       <li><a href="#environment">Environment</a></li>
       <li><a href="#bom">BoM</a></li>
       <li><a href="#prototype">Prototype</a></li>
@@ -78,8 +79,8 @@
     </ul>
     <h4>Project Description</h4>
     <p>
-      This project uses an <strong>Arduino Uno</strong>, a <strong>MQ sensor/CO2 sensor</strong>, a 
-      <strong>passive buzzer</strong>, and <strong>4 LEDs</strong>, to provide information and warnings about
+      This project uses an <strong>Arduino Uno</strong>, a <strong>MQ-2 gas sensor</strong>, a 
+      <strong>passive buzzer</strong>, and <strong>5 LEDs</strong>, to provide information and warnings about
        CO2, smoke and flammable gas.
     </p>
     <h4>Project Goals</h4>
@@ -113,7 +114,7 @@
     </ul>
   </section>
 
-  <section id="comparison">
+  <section id="comparative-analysis">
     <h2>Comparative Analysis</h2>
     <table>
       <tr>
@@ -129,10 +130,10 @@
         <td>Less flexibility in operation</td>
       </tr>
       <tr>
-        <td>1</td>
-        <td>2</td>
-        <td>3</td>
-        <td>4</td>
+        <td>MQ-2 Sensor</td>
+        <td>BME688</td>
+        <td>More detailed output</td>
+        <td>Must be soldered</td>
       </tr>
     </table>
   </section>
@@ -158,11 +159,11 @@
           <td><a href="https://store-usa.arduino.cc/products/arduino-uno-rev3">Arduino Store</a></td>
         </tr>
         <tr>
-          <td>HC-SR04 Ultrasonic Sensor</td>
-          <td>1</td>
-          <td>$3.95</td>
-          <td>$3.95</td>
-          <td><a href="https://www.adafruit.com/product/3942">Adafruit</a></td>
+          <td>MQ-2 Gas Sensor</td>
+          <td>2</td>
+          <td>$14.21</td>
+          <td>$28.42</td>
+          <td><a href="https://www.digikey.ca/en/products/detail/sunfounder/ST0252/22116818">Digikey</a></td>
         </tr>
         <tr>
           <td>Passive Buzzer</td>
@@ -172,25 +173,25 @@
           <td><a href="https://www.sparkfun.com/passive-buzzer-module.html">SparkFun</a></td>
         </tr>
         <tr>
-          <td>LEDs (Red, Yellow, Green)</td>
-          <td>3</td>
-          <td>$0.20</td>
-          <td>$0.60</td>
-          <td>Adafruit</td>
+          <td>LEDs (Red, Orange, Yellow, Green, Blue)</td>
+          <td>5</td>
+          <td>$0.25</td>
+          <td>$1.25</td>
+          <td><a href="https://www.digikey.ca/en/products/detail/w%C3%BCrth-elektronik/151051RS11000/4490012">Digikey</a></td>
         </tr>
         <tr>
-          <td>220 Ω Resistors</td>
-          <td>3</td>
-          <td>$0.03</td>
-          <td>$0.09</td>
-          <td>Adafruit</td>
+          <td>330Ω Resistors</td>
+          <td>10</td>
+          <td>$0.043</td>
+          <td>$0.43</td>
+          <td><a href="https://www.digikey.ca/en/products/detail/stackpole-electronics-inc/CF14JT330R/1741399">Digikey</a></td>
         </tr>
         <tr>
-          <td>Breadboard</td>
-          <td>1</td>
-          <td>$4.95</td>
-          <td>$4.95</td>
-          <td><a href="https://www.adafruit.com/product/64">Adafruit</a></td>
+          <td>Tiny Breadboards</td>
+          <td>2</td>
+          <td>$3.95</td>
+          <td>$7.90</td>
+          <td><a href="https://www.adafruit.com/product/65">Adafruit</a></td>
         </tr>
         <tr>
           <td>Jumper Wires</td>
@@ -204,7 +205,7 @@
       <tfoot>
         <tr>
           <td colspan="3">Estimated Total</td>
-          <td>$41.64</td>
+          <td>$70.05</td>
           <td>—</td>
         </tr>
       </tfoot>
@@ -214,12 +215,13 @@
   <section id="prototype">
     <h2>Prototype</h2>
     <p>The following image shows the assembled prototype on a breadboard.</p>
-    <img  id="prototypeImage" src="prototype.jpg" alt="Air quality system prototype">
+    <img  id="prototypeImage" src="prototype1.jpg" alt="Air quality system prototype">
+    <img  id="prototypeImage" src="prototype2.jpg" alt="Air quality system prototype">
   </section>
 
   <section id="code">
     <h2>Arduino Code</h2>
-    <p>The following Arduino code controls the system, lighting LEDs and activating the buzzer based on distance readings from the HC-SR04 sensor.</p>
+    <p>The following Arduino code controls the system, lighting LEDs and activating the buzzer based on gas readings from the MQ-2 sensor.</p>
 <div class="code-container" style="position: relative;">
       <button class="copy-btn" onclick="copyCode()" 
               style="position:absolute; top:8px; right:8px; z-index:10;">
@@ -229,7 +231,98 @@
       <pre class="line-numbers">
  
   <code id="arduinoCode" class="language-cpp">
-TODO
+const int LED_PIN_RED = 7;
+const int LED_PIN_ORANGE = 6;
+const int LED_PIN_YELLOW = 4;
+const int LED_PIN_GREEN = 2;
+const int LED_PIN_WHITE = 1;
+
+const int BUZZER_PIN = 12;
+
+const int SENSOR_1_ANALOG = A0;
+const int SENSOR_2_ANALOG = A1;
+
+const int SENSOR_MAX = 1000;
+
+int sensor1Value;
+int sensor2Value;
+
+void setup() {
+    Serial.begin(9600);
+    pinMode(LED_PIN_RED, OUTPUT);
+    pinMode(LED_PIN_ORANGE, OUTPUT);
+    pinMode(LED_PIN_YELLOW, OUTPUT);
+    pinMode(LED_PIN_GREEN, OUTPUT);
+    pinMode(LED_PIN_WHITE, OUTPUT);
+
+    pinMode(BUZZER_PIN, OUTPUT);
+
+    pinMode(SENSOR_1_ANALOG, INPUT);
+    pinMode(SENSOR_2_ANALOG, INPUT);
+}
+
+void loop() {
+    //read data from sensors
+    sensor1Value = map(analogRead(SENSOR_1_ANALOG), 85, SENSOR_MAX, 0, 500);
+    sensor2Value = map(analogRead(SENSOR_2_ANALOG), 85, SENSOR_MAX, 0, 500);
+    
+    Serial.print("Sensor 1: ");
+    Serial.println(sensor1Value);
+    Serial.print("Sensor 2: ");
+    Serial.println(sensor2Value);
+
+    int sensorNetValue;
+
+    //Take larger sensor value
+    if (sensor1Value > sensor2Value) {
+      sensorNetValue = sensor1Value;
+    } else {
+      sensorNetValue = sensor2Value;
+    }
+
+    Serial.print("Sensor Net: ");
+    Serial.println(sensorNetValue);
+
+    //
+    if (sensorNetValue > 400) {
+      digitalWrite(LED_PIN_WHITE, HIGH);
+      digitalWrite(LED_PIN_GREEN, HIGH);
+      digitalWrite(LED_PIN_YELLOW, HIGH);
+      digitalWrite(LED_PIN_ORANGE, HIGH);
+      digitalWrite(LED_PIN_RED, HIGH);
+      tone(BUZZER_PIN, 200);
+    } else if (sensorNetValue > 300) {
+      digitalWrite(LED_PIN_WHITE, HIGH);
+      digitalWrite(LED_PIN_GREEN, HIGH);
+      digitalWrite(LED_PIN_YELLOW, HIGH);
+      digitalWrite(LED_PIN_ORANGE, HIGH);
+      digitalWrite(LED_PIN_RED, LOW);
+      noTone(BUZZER_PIN);
+    } else if (sensorNetValue > 200) {
+      digitalWrite(LED_PIN_WHITE, HIGH);
+      digitalWrite(LED_PIN_GREEN, HIGH);
+      digitalWrite(LED_PIN_YELLOW, HIGH);
+      digitalWrite(LED_PIN_ORANGE, LOW);
+      digitalWrite(LED_PIN_RED, LOW);
+      noTone(BUZZER_PIN);
+    } else if (sensorNetValue > 100) {
+      digitalWrite(LED_PIN_WHITE, HIGH);
+      digitalWrite(LED_PIN_GREEN, HIGH);
+      digitalWrite(LED_PIN_YELLOW, LOW);
+      digitalWrite(LED_PIN_ORANGE, LOW);
+      digitalWrite(LED_PIN_RED, LOW);
+      noTone(BUZZER_PIN);
+    } else {
+      digitalWrite(LED_PIN_WHITE, HIGH);
+      digitalWrite(LED_PIN_GREEN, LOW);
+      digitalWrite(LED_PIN_YELLOW, LOW);
+      digitalWrite(LED_PIN_ORANGE, LOW);
+      digitalWrite(LED_PIN_RED, LOW);
+      noTone(BUZZER_PIN);
+    }
+
+    delay(1000);
+}
     </code>
   </pre>
 
@@ -247,8 +340,7 @@ TODO
 
   <section id="conclusion">
     <h2>Conclusion</h2>
-    <p>The system effectively demonstrates distance-based alerting using Arduino. It’s affordable, educational, and
-      sustainable through reusable components.</p>
+    <p>The system actively conveys air quality to the user(s) nearby about smoke, hazardous or harmful chemicals that could be consumed/breathed in.</p>
   </section>
 
  <section id="references">
@@ -300,9 +392,5 @@ TODO
     
   </ul>
 </section>
-
-
-
 </body>
-
 </html>
