@@ -60,7 +60,6 @@
     <ul>
       <li>Caleb Aitcheson</li>
       <li>Sakib Hoque</li>
-      <li>Fadi Altooni</li>
     </ul>
   </section>
 
@@ -85,10 +84,20 @@
     </p>
     <h4>Project Goals</h4>
     <p>
-      Measure and display the smoke concentration to a user using LEDs and provide an audio alert if the level gets too high.
+    Measuring CO2 content in the surrounding environment and to display the smoke concentration through an LED gauge starting at blue signifying the lowest and red
+    being the highest and most harmful to user(s) in the surrounding area. Even if the user(s) are not able to visibly see the LED gauge status the detector will
+    activate it’s buzzer if reaching and/or exceeding a harmful CO2 threshold. The detector is equipped with 2 gas sensors and determines the resulting output on
+    the largest of the 2 sensors collected data; however, if one were to fail it will prioritize the functioning sensor if the faulty sensor is going out of bounds.
     </p>
     <h4>Potential Challenges:</h4>
     <ul>
+      <p>
+        When one sensor is producing faulty signals but is still active; the 2 MQ sensors can be ran through 2 different comparison checks. 
+        Firstly, checking both MQ sensors and seeing if they are detecting similar values. Secondly, if one of them is far above and/or below the “assumed” range
+        it will be checked from an expected value list and if the faulty MQ sensor still fails, the system will ignore it.
+
+        Managing the inputs of multiple sensors to keep track of a consistent smoke concentration instead to opt for a single MQ sensor.
+      </p>
       <li>Managing the inputs of multiple sensors to keep track of a consistent smoke concentration levels.</li>
     </ul>
   </section>
@@ -122,18 +131,21 @@
         <th>Alternative</th>
         <th>Advantages</th>
         <th>Disadvantages</th>
+        <th>Sustainability</th>
       </tr>
       <tr>
         <td>Arduino R3</td>
         <td>Simple logic gates</td>
         <td>Cheaper to manufacture</td>
         <td>Less flexibility in operation</td>
+        <td>The lower manufacturing requirements of produce logic gates would reduce carbon emissions and pollution.</td>
       </tr>
       <tr>
         <td>MQ-2 Sensor</td>
         <td>BME688</td>
         <td>More detailed output</td>
         <td>Must be soldered</td>
+        <td>The lower power requirements of the BME688 reduces electricity costs and decreases the demand for fossil-fuel based power.</td>
       </tr>
     </table>
   </section>
